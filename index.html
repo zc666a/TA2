@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>爱心提示</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #ffdde7;
+            font-family: -apple-system, "PingFang SC", "Microsoft Yahei", sans-serif;
+        }
+
+        #wall {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            animation: heartBeat 3.6s ease-in-out infinite;
+            transform-origin: center center;
+        }
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            18%      { transform: scale(1.025); }
+            36%      { transform: scale(1); }
+            54%      { transform: scale(1.015); }
+        }
+
+        .slot {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            animation: enter .7s cubic-bezier(.22,.9,.28,1) both;
+        }
+        @keyframes enter {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(.5); }
+            to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .card {
+            padding: 7px 12px 7px 10px;
+            border-radius: 11px;
+            box-shadow: 0 4px 12px rgba(120,70,90,.15);
+            font-size: clamp(11px, 2.9vw, 15px);
+            color: #4a3a3e;
+            white-space: nowrap;
+            animation: drift 6s ease-in-out infinite;
+            will-change: transform;
+        }
+        @keyframes drift {
+            0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+            50%      { transform: translateY(-5px) rotate(calc(var(--r, 0deg) * -.6)); }
+        }
+
+        .card .tag {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            font-size: clamp(9px, 2.2vw, 11px);
+            color: #a8848e;
+            margin-bottom: 2px;
+        }
+        .card .heart {
+            color: #ff5c8a;
+            display: inline-block;
+            animation: beat 2.4s ease-in-out infinite;
+        }
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            45%      { transform: scale(1.25); }
+        }
+        .card .text { display: block; }
+
+        .card .ch {
+            display: inline-block;
+            opacity: 0;
+            animation: pop .5s cubic-bezier(.34,1.56,.64,1) forwards;
+            animation-delay: calc(var(--i) * 0.06s + .2s);
+        }
+        @keyframes pop {
+            0%   { opacity: 0; transform: scale(0) translateY(8px); }
+            60%  { opacity: 1; transform: scale(1.15) translateY(-1px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .c1 { background: #fff0e8; }
+        .c2 { background: #ffe9ef; }
+        .c3 { background: #ffe5da; }
+        .c4 { background: #ffdfea; }
+        .c5 { background: #ffd7cc; }
+        .c6 { background: #ffcedf; }
+        .c7 { background: #ffc6c0; }
+    </style>
+</head>
+<body>
+<div id="wall"></div>
+
+<script>
+    var TEXTS = [
+        "好好享受生活",
+        "按时吃饭",
+        "愿你一直保有热爱与欢喜",
+        "学业顺利，少些苦恼",
+        "别老哭，你个小哭包",
+        "愿你以后一直被真心对待",
+        "别再遇到我这样的人了",
+        "好好爱自己，对自己好一点",
+        "不要因我去烦恼",
+        "多做让自己舒心的事",
+        "遇事不恼",
+        "永远拥有选择的底气",
+        "多欣赏美好的人生美景",
+        "远离烂人",
+        "记得常常给自己留快乐",
+        "答应我一定要幸福",
+        "养好身体，别伤害自己",
+        "祝你和你的同频人一直好好的",
+        "永远真诚挚爱",
+        "多为自己着想",
+        "愿你拥有满满的安全感",
+        "随心而行，自在从容",
+        "四级顺利",
+        "愿好运一直偏向于你",
+        "六级也顺利",
+        "专英一遍过",
+        "大胆去拥抱生活",
+        "好好吃饭，好好生活",
+        "照顾好自己",
+        "一定要幸福啊",
+        "我爱你",
+        "好好爱自己",
+        "天冷了，多穿点",
+        "事事轻松",
+        "对不起，是我辜负了你",
+        "要多喝水",
+        "少熬夜",
+        "期待下一次见面",
+        "早点休息",
+        "要相信自己噢",
+        "今天也要开心",
+        "你真的于我而言很好很好",
+        "别把我的事情怪在你自己身上",
+        "早安，午安，晚安",
+        "我不会再画饼了呢",
+        "平安喜乐",
+        "不要讨厌我",
+        "天天开心",
+        "照顾好自己",
+        "别给自己太大压力",
+        "我从未怪你怪你",
+        "多笑一笑",
+        "少些烦恼",
+        "惊喜在后面",
+        "未来可期",
+        "后会有期"
+    ];
+
+    var COLORS = ["c1", "c2", "c3", "c4", "c5", "c6", "c7"];
+    var wall = document.getElementById("wall");
+
+    function rand(min, max) {
+        return min + Math.random() * (max - min);
+    }
+
+    // 心形参数方程
+    function heartX(t) {
+        var s = Math.sin(t);
+        return 16 * s * s * s;
+    }
+    function heartY(t) {
+        return 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    }
+
+    function build() {
+        wall.innerHTML = "";
+
+        var W = window.innerWidth;
+        var H = window.innerHeight;
+
+        // 心形宽约 32、高约 29 单位
+        var scale = Math.min(W * 0.92 / 32, H * 0.80 / 29);
+        var cx = W / 2;
+        var cy = H / 2;
+
+        var ti = 0;
+        var nodeIndex = 0;
+
+        // 只勾轮廓两层，中间留空，爱心更明显
+        var rings = [
+            { ratio: 1.00, count: 28 },
+            { ratio: 0.80, count: 20 }
+        ];
+
+        rings.forEach(function (ring, ri) {
+            for (var i = 0; i < ring.count; i++) {
+                var t = (i / ring.count) * Math.PI * 2;
+
+                var px = cx + heartX(t) * scale * ring.ratio;
+                var py = cy - (heartY(t) + 2.5) * scale * ring.ratio;
+
+                var slot = document.createElement("div");
+                slot.className = "slot";
+                slot.style.left = px + "px";
+                slot.style.top = py + "px";
+                slot.style.zIndex = ri === 0 ? 9 : 5;
+                slot.style.animationDelay = (nodeIndex * 0.05) + "s";
+
+                var card = document.createElement("div");
+                card.className = "card " + COLORS[Math.floor(Math.random() * COLORS.length)];
+
+                var rot = rand(-4, 4).toFixed(2);
+                card.style.setProperty("--r", rot + "deg");
+                card.style.animationDelay = rand(0, 2.5).toFixed(2) + "s";
+                card.style.animationDuration = rand(5, 8).toFixed(1) + "s";
+
+                var tag = document.createElement("span");
+                tag.className = "tag";
+                tag.innerHTML = '<span class="heart">💛</span>提示';
+
+                var text = document.createElement("span");
+                text.className = "text";
+
+                var sentence = TEXTS[ti % TEXTS.length];
+                ti++;
+
+                for (var ci = 0; ci < sentence.length; ci++) {
+                    var ch = document.createElement("span");
+                    ch.className = "ch";
+                    ch.style.setProperty("--i", ci);
+                    ch.textContent = sentence[ci];
+                    text.appendChild(ch);
+                }
+
+                card.appendChild(tag);
+                card.appendChild(text);
+                slot.appendChild(card);
+                wall.appendChild(slot);
+
+                nodeIndex++;
+            }
+        });
+    }
+
+    build();
+
+    var timer = null;
+    window.addEventListener("resize", function () {
+        clearTimeout(timer);
+        timer = setTimeout(build, 200);
+    });
+</script>
+</body>
+</html>
+window.addEventListener("resize", function () {
+        clearTimeout(timer);
+        timer = setTimeout(build, 200);
+    });
+</script>
+</body>
+</html>
